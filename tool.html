@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Free Settlement Checker for Amazon and Shopify payouts - RPM Labs</title>
+<meta name="description" content="Check an Amazon settlement flat file V2 or a Shopify Payments payout export for exceptions, in your browser. Your file never leaves your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="sample.html">Sample report</a>
+      <a href="tool.html" aria-current="page">Settlement Checker</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <h1>Settlement Checker</h1>
+    <p class="banner">Your file never leaves your browser. Nothing is uploaded or stored.</p>
+    <p class="lead">A free first pass over one marketplace settlement file. It flags items for review; it does not post anything or give accounting advice.</p>
+
+    <h2>Supported files</h2>
+    <ul>
+      <li><strong>Amazon settlement flat file V2</strong>: the tab-delimited .txt settlement report from Seller Central (same layout for amazon.co.uk and amazon.in).</li>
+      <li><strong>Shopify Payments payout transactions</strong>: the .csv export of payout transactions.</li>
+    </ul>
+    <p class="small">The format is detected from the column headers.</p>
+
+    <div class="dropzone" id="dropzone">
+      <p><strong>Drop a file here</strong> or choose one:</p>
+      <input type="file" id="file" accept=".txt,.csv,.tsv,text/plain,text/csv,text/tab-separated-values" aria-label="Choose a settlement file">
+      <p class="small">Or try a fictional example:</p>
+      <div class="actions">
+        <button type="button" class="secondary" id="ex-amazon">Load fictional Amazon example</button>
+        <button type="button" class="secondary" id="ex-shopify">Load fictional Shopify example</button>
+      </div>
+      <p class="small">Example files to download: <a href="examples/amazon_settlement_example.txt" download>amazon_settlement_example.txt</a> &middot; <a href="examples/shopify_payouts_example.csv" download>shopify_payouts_example.csv</a> (fictional data)</p>
+    </div>
+
+    <div class="error" id="error" role="alert" hidden></div>
+
+    <section id="results" hidden aria-live="polite">
+      <h2>Results</h2>
+      <p id="detected" class="small"></p>
+      <div class="cards" id="cards"></div>
+
+      <div id="payouts-wrap" hidden>
+        <h3>Net by payout</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Payout ID</th><th scope="col">Payout date</th><th scope="col">Status</th><th scope="col" class="num">Rows</th><th scope="col" class="num">Net</th></tr></thead>
+            <tbody id="payouts-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>Exceptions</h3>
+      <div class="actions">
+        <button type="button" id="download">Download exceptions CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Type</th><th scope="col">Reference</th><th scope="col" class="num">Amount</th><th scope="col">Detail</th><th scope="col">Suggested check</th></tr></thead>
+          <tbody id="exceptions-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2>What it checks</h2>
+    <h3>Amazon settlement flat file V2</h3>
+    <ol>
+      <li>Settlement total (first data row) against the sum of all amounts, to 0.01.</li>
+      <li>Refunds for orders with no Order row in the file (informational: the sale may be in an earlier settlement).</li>
+      <li>Commission or referral fee as a percentage of principal more than 2 percentage points from that SKU's median (file-wide median when a SKU has fewer than 3 data points).</li>
+      <li>Order rows with fees but no Principal.</li>
+      <li>Reserve, hold and Previous Reserve Amount Balance lines, summarised.</li>
+      <li>Other adjustments (reimbursements, storage fees, advertising and similar), summarised by description.</li>
+      <li>Possible duplicate rows: same order, amount type, description, amount and posted date.</li>
+    </ol>
+    <h3>Shopify Payments payout transactions</h3>
+    <ol>
+      <li>Net by Payout ID, flagging a payout whose net is zero or negative.</li>
+      <li>Refunds.</li>
+      <li>Chargebacks, disputes and adjustments.</li>
+      <li>Fee as a percentage of amount more than 1.5 percentage points from the file median.</li>
+      <li>Orders refunded by more than was charged in the file.</li>
+      <li>Rows with no Payout ID (not yet paid out).</li>
+    </ol>
+    <div class="notice small">
+      <strong>Limits.</strong> The checker looks at one file at a time and cannot see your order system, bank statement or earlier settlements, so some flags will have ordinary explanations. Marketplace export formats change; if a result looks wrong, check it against the source file. Results are prompts for review, not accounting or tax advice.
+    </div>
+
+    <div class="cta">
+      <p>Want this prepared every month, tied to your order and bank records?</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Monthly%20settlement%20exceptions">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="privacy.html">Privacy</a>
+  </div>
+</footer>
+<script src="checker.js"></script>
+<script src="examples/examples.js"></script>
+<script src="tool-ui.js"></script>
+</body>
+</html>

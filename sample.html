@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Sample exception report (fictional data) - RPM Labs</title>
+<meta name="description" content="A worked example of a monthly marketplace settlement exception report for a fictional UK Amazon and Shopify seller. Fictional data.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="sample.html" aria-current="page">Sample report</a>
+      <a href="tool.html">Settlement Checker</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p><span class="fictional">FICTIONAL DATA</span></p>
+    <h1>Sample settlement exception report</h1>
+    <div class="notice">
+      <strong>This is a worked example using fictional data.</strong> The seller, order numbers, settlement and payout IDs, SKUs and amounts are invented to show the format of the report. They do not describe any real business.
+    </div>
+    <table class="small meta">
+      <tbody>
+        <tr><th scope="row">Seller</th><td>Fictional UK homeware seller (Amazon.co.uk and Shopify Payments)</td></tr>
+        <tr><th scope="row">Period</th><td>November 2026</td></tr>
+        <tr><th scope="row">Currency</th><td>GBP</td></tr>
+        <tr><th scope="row">Sources</th><td>Amazon settlement flat files V2 (two settlements), Shopify Payments payout transactions export, bank statement lines for the payouts</td></tr>
+      </tbody>
+    </table>
+
+    <h2>1. Summary</h2>
+    <p>Reported total is the amount the marketplace says it paid (settlement total or sum of payouts). Sum of lines adds up every transaction line in the export. A line is <em>matched</em> when it ties to an order or a known fee type and a payout with no exception; it is <em>unmatched</em> when an exception below refers to it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col" class="num">Reported total</th>
+            <th scope="col" class="num">Sum of lines</th>
+            <th scope="col" class="num">Difference</th>
+            <th scope="col" class="num">Lines</th>
+            <th scope="col" class="num">Matched</th>
+            <th scope="col" class="num">Unmatched</th>
+            <th scope="col" class="num">Exceptions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Amazon settlement 24680135790 (1-14 Nov)</td><td class="num">4,812.36</td><td class="num">4,808.86</td><td class="num">-3.50</td><td class="num">412</td><td class="num">402</td><td class="num">10</td><td class="num">6</td></tr>
+          <tr><td>Amazon settlement 24680135791 (15-28 Nov)</td><td class="num">3,955.10</td><td class="num">3,955.10</td><td class="num">0.00</td><td class="num">368</td><td class="num">365</td><td class="num">3</td><td class="num">3</td></tr>
+          <tr><td>Shopify Payments (4 payouts)</td><td class="num">2,140.75</td><td class="num">2,317.86</td><td class="num">177.11</td><td class="num">96</td><td class="num">84</td><td class="num">12</td><td class="num">5</td></tr>
+          <tr class="total"><td>Total</td><td class="num">10,908.21</td><td class="num">11,081.82</td><td class="num">173.61</td><td class="num">876</td><td class="num">851</td><td class="num">25</td><td class="num">14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Difference = sum of lines minus reported total. The Shopify difference of 177.11 is the four transactions not yet paid out at month end (exception 14). The Amazon difference of 3.50 is open (exception 1).</p>
+
+    <h2>2. Exceptions for review</h2>
+    <p>Amounts in GBP. Difference = actual minus expected. Negative amounts reduce the payout.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Type</th>
+            <th scope="col">Reference</th>
+            <th scope="col" class="num">Expected</th>
+            <th scope="col" class="num">Actual</th>
+            <th scope="col" class="num">Difference</th>
+            <th scope="col">Likely cause</th>
+            <th scope="col">Suggested next step for the reviewer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td><td>Settlement total does not match lines</td><td class="ref">Settlement 24680135790</td>
+            <td class="num">4,812.36</td><td class="num">4,808.86</td><td class="num">-3.50</td>
+            <td>A line missing from the export, or posted after the file was generated.</td>
+            <td>Re-download the settlement file and compare with the bank deposit of 4,812.36. If still short, raise it with Amazon Seller Support.</td>
+          </tr>
+          <tr>
+            <td>2</td><td>Refund with no sale in this settlement</td><td class="ref">Order 026-2721081-6554271</td>
+            <td class="num">n/a</td><td class="num">-11.43</td><td class="num">-11.43</td>
+            <td>The original sale was settled in October.</td>
+            <td>Find the sale in the October settlement and confirm the refund (principal -12.99, commission returned 1.95, refund commission -0.39) is posted against it.</td>
+          </tr>
+          <tr>
+            <td>3</td><td>Commission rate above SKU norm</td><td class="ref">Order 026-4849595-2453645<br>SKU FICT-MUG-01</td>
+            <td class="num">-1.95 (15.0%)</td><td class="num">-2.60 (20.0%)</td><td class="num">-0.65</td>
+            <td>Category or price change for this SKU, or a fee error.</td>
+            <td>Check the SKU's category and referral fee in Seller Central. If the fee is wrong, raise a fee case.</td>
+          </tr>
+          <tr>
+            <td>4</td><td>Fees with no sale price</td><td class="ref">Order 026-4912947-3291477<br>SKU FICT-CANDLE-03</td>
+            <td class="num">18.00</td><td class="num">0.00</td><td class="num">-18.00</td>
+            <td>Principal posted in another settlement, or the order was cancelled after fees were charged (fees here: -5.82).</td>
+            <td>Search the next settlement for the principal. If it never posts, raise a case for the fees of 5.82.</td>
+          </tr>
+          <tr>
+            <td>5</td><td>Possible duplicate fee</td><td class="ref">Order 026-4920866-3396206<br>FBA fulfilment fee</td>
+            <td class="num">-2.41</td><td class="num">-4.82</td><td class="num">-2.41</td>
+            <td>The same fulfilment fee posted twice for one unit.</td>
+            <td>Check the order in Seller Central. If charged twice, request a reimbursement.</td>
+          </tr>
+          <tr>
+            <td>6</td><td>Reserve movement</td><td class="ref">Settlement 24680135790</td>
+            <td class="num">n/a</td><td class="num">-6.70</td><td class="num">-6.70</td>
+            <td>Amazon released 85.40 from the previous reserve and held back 92.10.</td>
+            <td>Post to a receivable from Amazon, not to fees. Check the release in the next settlement.</td>
+          </tr>
+          <tr>
+            <td>7</td><td>Reimbursement</td><td class="ref">WAREHOUSE_DAMAGE<br>SKU FICT-LAMP-04</td>
+            <td class="num">n/a</td><td class="num">14.50</td><td class="num">14.50</td>
+            <td>A unit was damaged in an Amazon warehouse.</td>
+            <td>Compare with the unit's cost and adjust the stock count.</td>
+          </tr>
+          <tr>
+            <td>8</td><td>Reimbursement reversed</td><td class="ref">REVERSAL_REIMBURSEMENT<br>SKU FICT-MUG-01</td>
+            <td class="num">n/a</td><td class="num">-6.20</td><td class="num">-6.20</td>
+            <td>A unit reimbursed earlier was found.</td>
+            <td>Reverse the earlier reimbursement posting and add the unit back to stock.</td>
+          </tr>
+          <tr>
+            <td>9</td><td>Storage fee above prior month</td><td class="ref">Storage Fee</td>
+            <td class="num">-9.80</td><td class="num">-12.40</td><td class="num">-2.60</td>
+            <td>More units stored, or a long-term storage charge. Expected is October's fee.</td>
+            <td>Check the inventory storage report and book the fee as FBA storage.</td>
+          </tr>
+          <tr>
+            <td>10</td><td>Negative payout</td><td class="ref">Shopify payout 90000004</td>
+            <td class="num">0.00 or more</td><td class="num">-90.65</td><td class="num">-90.65</td>
+            <td>A refund, a chargeback and an adjustment exceeded sales in this payout.</td>
+            <td>Find the bank debit of 90.65. Post each item against its order.</td>
+          </tr>
+          <tr>
+            <td>11</td><td>Refund larger than charge</td><td class="ref">Shopify order #1010</td>
+            <td class="num">40.00</td><td class="num">50.00</td><td class="num">10.00</td>
+            <td>A partial refund of 25.00 was issued twice.</td>
+            <td>Check refund approvals. Recover the excess or record it as goodwill.</td>
+          </tr>
+          <tr>
+            <td>12</td><td>Chargeback</td><td class="ref">Shopify order #1022</td>
+            <td class="num">n/a</td><td class="num">-70.00</td><td class="num">-70.00</td>
+            <td>The customer disputed a 55.00 card payment; a 15.00 dispute fee was added.</td>
+            <td>Check the dispute status in Shopify admin. Post the fee to bank charges and watch for a reversal if the dispute is won.</td>
+          </tr>
+          <tr>
+            <td>13</td><td>Card fee above usual rate</td><td class="ref">Shopify order #1017</td>
+            <td class="num">-1.50 (2.5%)</td><td class="num">-3.00 (5.0%)</td><td class="num">-1.50</td>
+            <td>International or American Express card.</td>
+            <td>Confirm the card type. No action if the rate is expected for that card.</td>
+          </tr>
+          <tr>
+            <td>14</td><td>Not yet paid out</td><td class="ref">Shopify orders #1034-#1037</td>
+            <td class="num">n/a</td><td class="num">177.11</td><td class="num">177.11</td>
+            <td>Four charges made after the last November payout.</td>
+            <td>Record as a receivable from Shopify at 30 November and confirm in the first December payout.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Notes for the reviewer</h2>
+    <ul>
+      <li>Each exception can be traced to rows in the source exports by its reference.</li>
+      <li>Posting and filing decisions stay with the client's team. Suggested next steps are prompts for review, not accounting or tax advice.</li>
+      <li>All data on this page is fictional.</li>
+    </ul>
+
+    <div class="actions no-print">
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Settlement%20exceptions">Email hello@rpmlabs.in</a>
+      <a class="button secondary" href="tool.html">Try the free Settlement Checker</a>
+    </div>
+    <p class="small no-print">To print, use your browser's print command; the page is laid out for A4 landscape and printed copies keep the FICTIONAL DATA label.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>
