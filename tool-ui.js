@@ -72,7 +72,7 @@
     tb.textContent = '';
     if (!list.length) {
       var tr = el('tr');
-      var td = el('td', '', 'No exceptions found by these checks.');
+      var td = el('td', '', 'No exceptions found by these checks, and every data row was read.');
       td.colSpan = 5;
       tr.appendChild(td);
       tb.appendChild(tr);
@@ -101,7 +101,20 @@
     if (res.error) { showError(res.error); return; }
     lastResult = res;
     lastName = (name || 'settlement').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_');
-    $('detected').textContent = 'Detected format: ' + res.formatLabel + (name ? ' (' + name + ')' : '');
+    $('detected').textContent = 'Detected format: ' + res.formatLabel + (name ? ' (' + name + ')' : '') +
+      '. Rows read: ' + res.summary.lineCount + ' of ' + res.summary.sourceRowCount + ' data rows' +
+      (res.summary.summaryRowCount ? ' (' + res.summary.summaryRowCount + ' settlement summary row)' : '') + '.';
+    var warn = $('warning');
+    var notes = [];
+    if (res.summary.rejectedCount) {
+      notes.push('Incomplete result: ' + res.summary.rejectedCount + ' row(s) could not be read and are left out of every total and check. ' +
+        'They are listed first in the exceptions table as "Row not read". Fix or re-export the file before relying on these figures.');
+    }
+    if (res.summary.netDerivedCount) {
+      notes.push('This file has no Net column, so Net was calculated as Amount minus Fee for ' + res.summary.netDerivedCount + ' row(s).');
+    }
+    warn.textContent = notes.join(' ');
+    warn.hidden = !notes.length;
     renderSummary(res);
     renderExceptions(res.exceptions);
     $('results').hidden = false;

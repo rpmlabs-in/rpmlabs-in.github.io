@@ -79,6 +79,8 @@
     } else {
       t = t.replace(/,/g, '');
     }
+    // Strict: digits with an optional sign and decimal part only (rejects "1e5", "0x10", "12abc").
+    if (!/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(t)) return null;
     var n = Number(t);
     if (!isFinite(n)) return null;
     var cents = Math.round(n * 100);
@@ -103,6 +105,22 @@
 
   function pct(x) {
     return (Math.round(x * 100) / 100).toFixed(2) + '%';
+  }
+
+  function isBlank(s) { return s === null || s === undefined || String(s).trim() === ''; }
+
+  function shortVal(s) {
+    s = String(s);
+    return s.length > 30 ? s.slice(0, 30) + '...' : s;
+  }
+
+  /** One exception per rejected source row; these come first so lost rows are never silent. */
+  function rejectedExceptions(code, rejected) {
+    return rejected.map(function (x) {
+      return ex(code, 'Row not read', 'Row ' + x.line + ' (header = row 1, blank lines not counted)', null,
+        x.reason + ' This row is excluded from every total and check above, so the results are incomplete.',
+        'Fix or re-export this row from the source system, then run the check again.');
+    });
   }
 
   function ex(code, type, reference, amountCents, detail, check) {
@@ -164,16 +182,29 @@
     if (!rows.length) throw new Error('The file is empty.');
     var headers = rows[0].map(normHeader);
     var records = [];
+    var rejected = [];
+    var summaryRows = 0;
     for (var i = 1; i < rows.length; i++) {
       var r = rows[i];
       var o = { _line: i + 1 };
       for (var j = 0; j < headers.length; j++) o[headers[j]] = (r[j] === undefined ? '' : String(r[j]).trim());
       o._amount = toCents(o['amount']);
+      var isSummary = !isBlank(o['total-amount']) && isBlank(o['amount']);
+      if (r.length > headers.length) {
+        o._rejected = 'Row has ' + r.length + ' fields but the header has ' + headers.length + ' (a tab inside a field, or a damaged row).';
+      } else if (isSummary) {
+        summaryRows++;
+      } else if (isBlank(o['amount'])) {
+        o._rejected = 'The amount field is blank on a transaction row.';
+      } else if (o._amount === null) {
+        o._rejected = 'The amount "' + shortVal(o['amount']) + '" is not a number.';
+      }
+      if (o._rejected) { o._amount = null; rejected.push({ line: o._line, reason: o._rejected }); }
       records.push(o);
     }
     var hdr = null;
     for (var k = 0; k < records.length; k++) {
-      if (records[k]['total-amount'] !== '' && records[k]['total-amount'] !== undefined) { hdr = records[k]; break; }
+      if (!records[k]._rejected && records[k]['total-amount'] !== '' && records[k]['total-amount'] !== undefined) { hdr = records[k]; break; }
     }
     var settlement = {
       id: hdr ? hdr['settlement-id'] : (records[0] ? records[0]['settlement-id'] : ''),
@@ -181,9 +212,13 @@
       end: hdr ? hdr['settlement-end-date'] : '',
       deposit: hdr ? hdr['deposit-date'] : '',
       total: hdr ? toCents(hdr['total-amount']) : null,
+      totalRaw: hdr ? hdr['total-amount'] : '',
       currency: hdr ? hdr['currency'] : ''
     };
-    return { format: 'amazon_v2', headers: headers, records: records, settlement: settlement };
+    return {
+      format: 'amazon_v2', headers: headers, records: records, settlement: settlement,
+      rejected: rejected, sourceRowCount: rows.length - 1, summaryRowCount: summaryRows
+    };
   }
 
   var RESERVE_RE = /reserve|\bhold\b/i;
@@ -209,15 +244,17 @@
 
   function checkAmazon(parsed) {
     var s = parsed.settlement;
-    var lines = parsed.records.filter(function (r) { return r._amount !== null; });
-    var exceptions = [];
+    var rejected = parsed.rejected || [];
+    var lines = parsed.records.filter(function (r) { return !r._rejected && r._amount !== null; });
+    var exceptions = rejectedExceptions('AMZ0', rejected);
     var sum = 0;
     lines.forEach(function (r) { sum += r._amount; });
 
     // Check 1: settlement total vs sum of lines
     if (s.total === null) {
       exceptions.push(ex('AMZ1', 'Settlement total missing', 'Settlement ' + s.id, null,
-        'No total-amount found in the first data row.', 'Re-download the settlement report from Seller Central.'));
+        isBlank(s.totalRaw) ? 'No total-amount found in the first data row.' : 'The total-amount "' + shortVal(s.totalRaw) + '" is not a number.',
+        'Re-download the settlement report from Seller Central.'));
     } else if (Math.abs(sum - s.total) > 1) {
       exceptions.push(ex('AMZ1', 'Settlement total does not match lines', 'Settlement ' + s.id, sum - s.total,
         'Reported total ' + money(s.total) + ', sum of ' + lines.length + ' lines ' + money(sum) +
@@ -360,6 +397,9 @@
         reportedTotal: s.total,
         sumOfLines: sum,
         difference: s.total === null ? null : sum - s.total,
+        sourceRowCount: parsed.sourceRowCount,
+        summaryRowCount: parsed.summaryRowCount,
+        rejectedCount: rejected.length,
         lineCount: lines.length,
         orderCount: Object.keys(orderIds).length,
         refundedOrderCount: refundedOrders.length,
@@ -371,6 +411,7 @@
         commissionMedianPct: fileMedian,
         exceptionCount: exceptions.length
       },
+      rejected: rejected,
       exceptions: exceptions
     };
   }
@@ -408,7 +449,11 @@
     var headers = rows[0].map(normHeader);
     var idx = {};
     headers.forEach(function (h, i) { if (SHOPIFY_COLS[h] && idx[SHOPIFY_COLS[h]] === undefined) idx[SHOPIFY_COLS[h]] = i; });
+    var hasFee = idx.fee !== undefined;
+    var hasNet = idx.net !== undefined;
     var records = [];
+    var rejected = [];
+    var derived = 0;
     for (var i = 1; i < rows.length; i++) {
       var r = rows[i];
       var o = { _line: i + 1 };
@@ -419,10 +464,36 @@
       o._amount = toCents(o.amount);
       o._fee = toCents(o.fee);
       o._net = toCents(o.net);
-      if (o._net === null && o._amount !== null) o._net = o._amount - Math.abs(o._fee || 0);
+      var reason = null;
+      if (r.length !== headers.length) {
+        reason = 'Row has ' + r.length + ' fields but the header has ' + headers.length + ' (an unquoted comma, or a damaged row).';
+      } else if (isBlank(o.amount)) {
+        reason = 'The Amount field is blank.';
+      } else if (o._amount === null) {
+        reason = 'The Amount "' + shortVal(o.amount) + '" is not a number.';
+      } else if (hasFee && !isBlank(o.fee) && o._fee === null) {
+        reason = 'The Fee "' + shortVal(o.fee) + '" is not a number.';
+      } else if (hasNet && isBlank(o.net)) {
+        reason = 'The Net field is blank.';
+      } else if (hasNet && o._net === null) {
+        reason = 'The Net "' + shortVal(o.net) + '" is not a number.';
+      }
+      if (reason) {
+        o._rejected = reason;
+        o._amount = null; o._fee = null; o._net = null;
+        rejected.push({ line: o._line, reason: reason });
+      } else if (!hasNet) {
+        // Only when the file has no Net column at all: derive Net as Amount minus Fee, and say so.
+        o._net = o._amount - Math.abs(o._fee || 0);
+        o._netDerived = true;
+        derived++;
+      }
       records.push(o);
     }
-    return { format: 'shopify_payouts', headers: headers, columns: idx, records: records };
+    return {
+      format: 'shopify_payouts', headers: headers, columns: idx, records: records,
+      rejected: rejected, sourceRowCount: rows.length - 1, netDerivedCount: derived
+    };
   }
 
   function isCharge(r) {
@@ -435,8 +506,9 @@
   }
 
   function checkShopify(parsed) {
-    var lines = parsed.records.filter(function (r) { return r._amount !== null || r._net !== null; });
-    var exceptions = [];
+    var rejected = parsed.rejected || [];
+    var lines = parsed.records.filter(function (r) { return !r._rejected && (r._amount !== null || r._net !== null); });
+    var exceptions = rejectedExceptions('SHP0', rejected);
 
     // Check 1: per payout net
     var payouts = {};
@@ -539,6 +611,9 @@
       formatLabel: 'Shopify Payments payout transactions',
       summary: {
         currency: currencies.join(', '),
+        sourceRowCount: parsed.sourceRowCount,
+        rejectedCount: rejected.length,
+        netDerivedCount: parsed.netDerivedCount || 0,
         lineCount: lines.length,
         grossCharges: gross,
         refunds: refunds,
@@ -553,6 +628,7 @@
         exceptionCount: exceptions.length
       },
       payouts: payoutList,
+      rejected: rejected,
       exceptions: exceptions
     };
   }
@@ -562,9 +638,19 @@
   /** Detect, parse and check. Returns a result object or {error: '...'}. */
   function analyse(text) {
     var d = detectFormat(text);
-    if (d.format === 'amazon_v2') return checkAmazon(parseAmazon(text));
-    if (d.format === 'shopify_payouts') return checkShopify(parseShopify(text));
-    return { error: d.error };
+    var res;
+    if (d.format === 'amazon_v2') res = checkAmazon(parseAmazon(text));
+    else if (d.format === 'shopify_payouts') res = checkShopify(parseShopify(text));
+    else return { error: d.error };
+    // Fail closed: never present a result built from zero readable transaction rows.
+    if (res.summary.lineCount === 0) {
+      var rj = res.rejected || [];
+      return {
+        error: 'No transaction rows in this file could be read, so there is nothing to check.' +
+          (rj.length ? ' ' + rj.length + ' row(s) were rejected; the first: row ' + rj[0].line + ': ' + rj[0].reason : '')
+      };
+    }
+    return res;
   }
 
   function csvCell(v) {

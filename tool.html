@@ -52,6 +52,7 @@
     <section id="results" hidden aria-live="polite">
       <h2>Results</h2>
       <p id="detected" class="small"></p>
+      <div class="error" id="warning" role="alert" hidden></div>
       <div class="cards" id="cards"></div>
 
       <div id="payouts-wrap" hidden>
@@ -97,7 +98,7 @@
       <li>Rows with no Payout ID (not yet paid out).</li>
     </ol>
     <div class="notice small">
-      <strong>Limits.</strong> The checker looks at one file at a time and cannot see your order system, bank statement or earlier settlements, so some flags will have ordinary explanations. Marketplace export formats change; if a result looks wrong, check it against the source file. Results are prompts for review, not accounting or tax advice.
+      <strong>Limits.</strong> Rows it cannot read (a non-numeric amount, fee or net, a blank amount or net, or the wrong number of fields) are listed as "Row not read" and left out of every total, and a warning is shown. The checker looks at one file at a time and cannot see your order system, bank statement or earlier settlements, so some flags will have ordinary explanations. Marketplace export formats change; if a result looks wrong, check it against the source file. Results are prompts for review, not accounting or tax advice.
     </div>
 
     <div class="cta">
