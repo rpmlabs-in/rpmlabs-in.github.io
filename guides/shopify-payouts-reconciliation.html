@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Shopify payouts and Indian payment gateway settlement reconciliation - RPM Labs</title>
+<meta name="description" content="How to reconcile Shopify Payments payouts, and payment gateway settlements used by Indian Shopify stores (such as Razorpay, Cashfree or PayU), to orders and bank credits: export columns, why payouts differ from sales, and a manual check.">
+<link rel="canonical" href="https://rpmlabs.in/guides/shopify-payouts-reconciliation.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "Article",
+      "headline": "Shopify payouts and payment gateway settlement reconciliation",
+      "description": "Reconciling Shopify Payments payouts and Indian payment gateway settlements to orders and bank credits.",
+      "inLanguage": "en-IN",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "mainEntityOfPage": "https://rpmlabs.in/guides/shopify-payouts-reconciliation.html",
+      "author": { "@id": "https://rpmlabs.in/#organization" },
+      "publisher": { "@id": "https://rpmlabs.in/#organization" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../how-it-works.html">How it works</a>
+      <a href="../sample-report.html">Sample report</a>
+      <a href="../tool.html">Settlement Checker</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p class="small">Guide &middot; Shopify store owners and their accountants &middot; Updated 18 December 2026</p>
+    <h1>Shopify payouts and payment gateway settlements: reconciling them to orders and the bank</h1>
+    <p class="lead">Whatever takes the money at checkout, the bank credit is a net figure: payments less refunds, fees, tax on fees and adjustments, sometimes for several days of orders at once. This guide covers Shopify Payments payouts and, for Indian stores, the payment gateway settlements that take their place.</p>
+
+    <div class="notice small">
+      <strong>First, which one applies to you?</strong> Shopify Payments is only offered to businesses in the countries on Shopify's supported-countries list. When we checked that list on 18 December 2026, India was not on it; Shopify says stores outside the list need a third-party payment provider. So an India-based Shopify store will usually reconcile <a href="#gateways">gateway settlements</a> (for example from Razorpay, Cashfree or PayU), not Shopify Payments payouts. Section 1 is for stores that do use Shopify Payments. This guide is not accounting or tax advice.
+    </div>
+
+    <h2 id="shopify-payments">1. Shopify Payments payouts</h2>
+    <h3>Where the exports are</h3>
+    <p>In Shopify admin, payouts are under <strong>Finance &gt; Payouts</strong>. From there you can export the list of payouts, the transactions in one payout, pending transactions, or all transactions. Shopify emails the exported CSV to you and the store owner; large exports arrive as a .zip file.</p>
+
+    <h3>What the columns mean</h3>
+    <p>The transactions export lists one row per transaction. Shopify's help centre gives these columns (some stores also see VAT, GST, Effective Fee (%) or Business Entity):</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Columns</th><th scope="col">What they tell you</th></tr></thead>
+        <tbody>
+          <tr><td class="ref">Transaction Date, Type, Order</td><td>When it happened, what it was (charge, refund, chargeback, adjustment and so on) and which order it belongs to.</td></tr>
+          <tr><td class="ref">Amount, Fee, Net</td><td>Gross amount, the fee, and Net = Amount minus Fee. Net is what counts toward the payout.</td></tr>
+          <tr><td class="ref">Payout Status, Payout Date, Payout ID, Available On</td><td>Which payout the transaction went into and when. Pending transactions have no Payout ID yet, and their payout date is an estimate.</td></tr>
+          <tr><td class="ref">Card Brand, Card Source, Payment Method Name, Checkout</td><td>How the customer paid; useful when one fee looks higher than the rest.</td></tr>
+          <tr><td class="ref">Presentment Amount, Presentment Currency, Currency</td><td>The amount and currency the customer saw, and the currency you are paid in.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The payouts export gives one row per payout with Payout Date, Status, Charges, Refunds, Adjustments, Marketplace Sales Tax, Advances, Reserved Funds, Fees, Retried Amount, Total, Currency and <strong>Bank Reference</strong>. The bank reference is the number to look for on your bank statement.</p>
+
+    <h3>Why a payout differs from sales</h3>
+    <ul>
+      <li><strong>Fees</strong> are deducted per transaction. A "fee refund" adjustment can return fees on refunded orders.</li>
+      <li><strong>Refunds</strong> reduce the payout they fall in, which may not be the payout that contained the sale.</li>
+      <li><strong>Chargebacks</strong> deduct the disputed amount; the chargeback fee appears as a separate transaction, shown as an adjustment in the CSV. If you win the dispute, the amount comes back.</li>
+      <li><strong>Reserves</strong> appear only when Shopify holds funds, as their own transaction type.</li>
+      <li><strong>Adjustments</strong> are credits or debits that are not charges or refunds. One payout's adjustments total can combine several types.</li>
+      <li><strong>Timing</strong>: sales made after the last payout of the month are still pending at month end.</li>
+    </ul>
+
+    <h3>A manual check</h3>
+    <ol class="steps">
+      <li><strong>Group by Payout ID.</strong> Add up Net for each Payout ID in the transactions export and compare it with that payout's Total.</li>
+      <li><strong>Match payouts to the bank.</strong> Use the Bank Reference and amount to find each payout on your bank statement. Note any payout with no credit, or a credit of a different amount.</li>
+      <li><strong>Tie charges to orders.</strong> Compare charges with your order list for the period. Check refunds against the original charge, and flag any order refunded by more than was charged.</li>
+      <li><strong>Separate disputes and adjustments.</strong> List chargebacks and adjustments individually, with their fees, and follow up open disputes.</li>
+      <li><strong>Look at fee rates.</strong> Fee as a percentage of Amount varies by card type and region; a few outliers are normal, but they are worth a glance.</li>
+      <li><strong>Close the month.</strong> Transactions with no Payout ID at month end are money still due from Shopify. Confirm them in the first payout of the next month.</li>
+    </ol>
+    <p>The free <a href="../tool.html">Settlement Checker</a> runs several of these checks on a Shopify Payments payout transactions CSV, in your browser: net by payout, refunds, chargebacks and adjustments, fee rate outliers, over-refunds and transactions not yet paid out.</p>
+
+    <h2 id="gateways">2. Payment gateway settlements for Indian stores</h2>
+    <p>Indian Shopify stores take online payments through a third-party gateway, and the gateway settles to your bank account. The reports differ by gateway, but the logic is the same, and the gateways' own documentation describes it in similar terms.</p>
+
+    <h3>What the gateway reports contain</h3>
+    <ul>
+      <li><strong>Razorpay</strong> describes its Settlement Recon report as a list of all transactions (payments, refunds and adjustments) against every settlement in the period, with the settlement ID for each. Its documentation gives the settled amount as payments, plus or minus adjustments, less refunds, fee, tax and transfers, where the fee excludes GST and the tax is GST on the fee. Each settlement carries a UTR, the bank reference.</li>
+      <li><strong>Cashfree</strong> describes a Settlement Recon report with two sections: a Summary of settlements received (including UTR, settlement amount, adjustments and charges) and Reconciliation Details listing the events behind each settlement, such as payments, refunds, settlements and disputes.</li>
+      <li><strong>PayU</strong>'s dashboard lets you search a settlement by UTR and open its details: settlement amount, settled date, the number of transactions and the transactions in it.</li>
+    </ul>
+    <p class="small">Column names differ between each gateway's dashboard download, its API and its partner reports, and they change. Work from the headers in your own file.</p>
+
+    <h3>A generic manual check</h3>
+    <ol class="steps">
+      <li><strong>Start from the bank.</strong> List the gateway credits in your bank statement with their UTR. Each should match one settlement in the gateway report by UTR and amount.</li>
+      <li><strong>Rebuild each settlement.</strong> For each settlement, add up its transaction lines (payments less refunds, fees, GST on fees, plus or minus adjustments) and compare with the settled amount.</li>
+      <li><strong>Tie payments to Shopify orders.</strong> Match each gateway payment to a Shopify order by the reference the integration passes across. Check one known order first to see which field carries the Shopify order number in your gateway's report.</li>
+      <li><strong>Check refunds and disputes.</strong> Refunds made in Shopify admin and refunds made in the gateway dashboard should each appear once. Disputed payments need their own follow-up.</li>
+      <li><strong>Separate fees and GST on fees.</strong> Gateways typically show the fee and the GST on it separately; keep them apart in your working so the tax can be checked against the gateway's invoices.</li>
+      <li><strong>Close the month.</strong> Payments captured but not yet settled at month end are still due from the gateway; confirm them in the next settlements.</li>
+    </ol>
+    <p class="small">Cash on delivery orders do not go through the payment gateway. They are paid out through your courier or logistics partner and need a separate check against their remittance reports.</p>
+    <p>The browser checker does not read gateway files. For the monthly preparation service, email us with the gateway's name first and we will tell you whether we can work with that file.</p>
+
+    <div class="cta">
+      <p>Want to see what the finished monthly report looks like? Email us and we will reply with a short example. See also <a href="../how-it-works.html">how it works</a> and the <a href="../sample-report.html">sample report with made-up data</a>.</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Example%20Shopify%20payout%20report">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="../how-it-works.html">How it works</a> &middot; <a href="../sample-report.html">Sample report</a> &middot; <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="../privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

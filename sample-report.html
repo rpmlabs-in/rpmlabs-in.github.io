@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Example monthly settlement exception report, Amazon.in and Shopify (made-up data) - RPM Labs</title>
+<meta name="description" content="A short example of a monthly settlement exception report for an Indian seller on Amazon.in and Shopify with a payment gateway: summary, exceptions with likely causes and suggested next steps. Example with made-up data.">
+<link rel="canonical" href="https://rpmlabs.in/sample-report.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "WebPage",
+      "name": "Example monthly settlement exception report (made-up data)",
+      "url": "https://rpmlabs.in/sample-report.html",
+      "inLanguage": "en-IN",
+      "publisher": { "@id": "https://rpmlabs.in/#organization" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="sample-report.html" aria-current="page">Sample report</a>
+      <a href="tool.html">Settlement Checker</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p><span class="fictional">EXAMPLE WITH MADE-UP DATA</span></p>
+    <h1>Example monthly settlement exception report</h1>
+    <div class="notice">
+      <strong>Example with made-up data.</strong> The seller, order numbers, settlement IDs, UTRs, SKUs and amounts are invented to show the format of the report. They do not describe any real business, and the number and mix of exceptions in a real month will differ.
+    </div>
+    <table class="small meta">
+      <tbody>
+        <tr><th scope="row">Seller</th><td>Made-up Indian home-decor seller (Amazon.in, and a Shopify store paid through an Indian payment gateway)</td></tr>
+        <tr><th scope="row">Period</th><td>November 2026</td></tr>
+        <tr><th scope="row">Currency</th><td>INR</td></tr>
+        <tr><th scope="row">Files received</th><td>Amazon settlement flat files V2 (two settlements), payment gateway settlement report, Shopify order export, Amazon order export, bank statement lines for the month</td></tr>
+      </tbody>
+    </table>
+
+    <h2>1. Summary</h2>
+    <p>Reported total is the amount the marketplace or gateway says it paid. Sum of lines adds up every transaction line in its export.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Source</th>
+            <th scope="col" class="num">Reported total</th>
+            <th scope="col" class="num">Sum of lines</th>
+            <th scope="col" class="num">Difference</th>
+            <th scope="col" class="num">Exceptions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Amazon settlement 31415926001 (1-14 Nov)</td><td class="num">1,84,560.40</td><td class="num">1,84,442.40</td><td class="num">-118.00</td><td class="num">6</td></tr>
+          <tr><td>Amazon settlement 31415926002 (15-28 Nov)</td><td class="num">1,52,318.75</td><td class="num">1,52,318.75</td><td class="num">0.00</td><td class="num">1</td></tr>
+          <tr><td>Amazon order export</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">1</td></tr>
+          <tr><td>Payment gateway (9 settlements)</td><td class="num">96,412.30</td><td class="num">98,876.30</td><td class="num">2,464.00</td><td class="num">4</td></tr>
+          <tr class="total"><td>Total</td><td class="num">4,33,291.45</td><td class="num">4,35,637.45</td><td class="num">2,346.00</td><td class="num">12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Difference = sum of lines minus reported total. The gateway difference of 2,464.00 is four payments not yet settled at month end (exception 12). The Amazon difference of -118.00 is open (exception 1).</p>
+
+    <h2>2. Exceptions for review</h2>
+    <p>Amounts in INR. Difference = actual minus expected. Negative amounts reduce the payout.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Type</th>
+            <th scope="col">Reference</th>
+            <th scope="col" class="num">Expected</th>
+            <th scope="col" class="num">Actual</th>
+            <th scope="col" class="num">Difference</th>
+            <th scope="col">Likely cause</th>
+            <th scope="col">Suggested next step for the reviewer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td><td>Settlement total does not match lines</td><td class="ref">Settlement 31415926001</td>
+            <td class="num">1,84,560.40</td><td class="num">1,84,442.40</td><td class="num">-118.00</td>
+            <td>A line missing from the download, or posted after the file was generated.</td>
+            <td>Re-download the settlement file and compare with the bank credit of 1,84,560.40. If still short, raise it with Seller Support.</td>
+          </tr>
+          <tr>
+            <td>2</td><td>Refund with no sale in this settlement</td><td class="ref">Order 404-1000001-2000001</td>
+            <td class="num">n/a</td><td class="num">-1,062.00</td><td class="num">-1,062.00</td>
+            <td>The original sale was settled in October.</td>
+            <td>Find the sale in the October settlement and confirm the refund (principal -1,180.00, commission returned 141.60, refund commission -23.60) is posted against it.</td>
+          </tr>
+          <tr>
+            <td>3</td><td>Commission rate above SKU norm</td><td class="ref">Order 404-1000002-2000002<br>SKU FICT-LAMP-02</td>
+            <td class="num">-179.80 (10.0%)</td><td class="num">-269.70 (15.0%)</td><td class="num">-89.90</td>
+            <td>Category or price change for this SKU, or a fee error.</td>
+            <td>Check the SKU's category and fee in Seller Central. If the fee is wrong, raise a fee case.</td>
+          </tr>
+          <tr>
+            <td>4</td><td>Fees with no sale price</td><td class="ref">Order 404-1000003-2000003<br>SKU FICT-RUG-05</td>
+            <td class="num">2,450.00</td><td class="num">0.00</td><td class="num">-2,450.00</td>
+            <td>Principal posted in another settlement, or the order was cancelled after fees were charged (fees here: -392.50).</td>
+            <td>Search the next settlement for the principal. If it never posts, raise a case for the fees of 392.50.</td>
+          </tr>
+          <tr>
+            <td>5</td><td>Reserve movement</td><td class="ref">Settlement 31415926001</td>
+            <td class="num">n/a</td><td class="num">-3,240.00</td><td class="num">-3,240.00</td>
+            <td>Amazon released 18,600.00 from the previous reserve and held back 21,840.00.</td>
+            <td>Post to a receivable from Amazon, not to fees. Check the release in the next settlement.</td>
+          </tr>
+          <tr>
+            <td>6</td><td>Tax amounts in the settlement</td><td class="ref">Settlement 31415926001</td>
+            <td class="num">n/a</td><td class="num">-1,516.40</td><td class="num">-1,516.40</td>
+            <td>Lines for GST TCS (-1,264.20) and income-tax TDS (-252.20). These are tax balances, not fees.</td>
+            <td>Keep out of fee expense. Match to the marketplace's tax statements with your CA.</td>
+          </tr>
+          <tr>
+            <td>7</td><td>Possible duplicate fee</td><td class="ref">Order 404-1000004-2000004<br>Fulfilment fee</td>
+            <td class="num">-62.00</td><td class="num">-124.00</td><td class="num">-62.00</td>
+            <td>The same fulfilment fee posted twice for one unit.</td>
+            <td>Check the order in Seller Central. If charged twice, request a reimbursement.</td>
+          </tr>
+          <tr>
+            <td>8</td><td>Order not in any settlement checked</td><td class="ref">Order 404-1000005-2000005</td>
+            <td class="num">n/a</td><td class="num">899.00</td><td class="num">899.00</td>
+            <td>Shipped on 27 November, after the second settlement closed.</td>
+            <td>Confirm it in the first December settlement. If still missing, raise a case.</td>
+          </tr>
+          <tr>
+            <td>9</td><td>Gateway settlement not found in bank</td><td class="ref">Settlement FICT-GW-07<br>UTR FICTUTR0007</td>
+            <td class="num">14,212.60</td><td class="num">0.00</td><td class="num">-14,212.60</td>
+            <td>Credited after the bank statement period, or not yet received.</td>
+            <td>Check the first days of the December statement. If absent, ask the gateway with the UTR.</td>
+          </tr>
+          <tr>
+            <td>10</td><td>Gateway settlement and bank amount differ</td><td class="ref">Settlement FICT-GW-04<br>UTR FICTUTR0004</td>
+            <td class="num">11,860.40</td><td class="num">11,836.80</td><td class="num">-23.60</td>
+            <td>A bank charge or a gateway adjustment not shown in the settlement lines.</td>
+            <td>Confirm the settled amount in the gateway dashboard and check the bank's charges for that day.</td>
+          </tr>
+          <tr>
+            <td>11</td><td>Refund larger than charge</td><td class="ref">Shopify order #2041</td>
+            <td class="num">1,499.00</td><td class="num">2,998.00</td><td class="num">1,499.00</td>
+            <td>The refund appears twice: once from Shopify admin and once from the gateway dashboard.</td>
+            <td>Check refund approvals. Recover the excess or record it as goodwill.</td>
+          </tr>
+          <tr>
+            <td>12</td><td>Not yet settled</td><td class="ref">Shopify orders #2087-#2090</td>
+            <td class="num">n/a</td><td class="num">2,464.00</td><td class="num">2,464.00</td>
+            <td>Four payments captured after the last November settlement.</td>
+            <td>Record as a receivable from the gateway at 30 November and confirm in the first December settlement.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Notes for the reviewer</h2>
+    <ul>
+      <li>Each exception can be traced to rows in the source exports by its reference.</li>
+      <li>Cash on delivery remittances were not in the files received and are not covered.</li>
+      <li>Posting and filing decisions stay with the client's team. Suggested next steps are prompts for review, not accounting or tax advice.</li>
+      <li>All data on this page is made up.</li>
+    </ul>
+
+    <p>The report is delivered by email as this summary plus the exception list as a spreadsheet file. A longer worked example for a made-up UK seller (Amazon.co.uk and Shopify Payments, in GBP) is on the <a href="sample.html">UK sample report</a> page.</p>
+
+    <div class="actions no-print">
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Example%20settlement%20report">Email hello@rpmlabs.in</a>
+      <a class="button secondary" href="how-it-works.html">How it works</a>
+      <a class="button secondary" href="tool.html">Try the free Settlement Checker</a>
+    </div>
+    <p class="small no-print">To print, use your browser's print command; printed copies keep the made-up data label.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="how-it-works.html">How it works</a> &middot; <a href="sample-report.html">Sample report</a> &middot; <a href="guides/amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="guides/shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>How it works: monthly settlement exception lists by email - RPM Labs</title>
+<meta name="description" content="How RPM Labs prepares a monthly settlement exception list: you email your Amazon, Shopify or gateway exports to hello@rpmlabs.in, software prepares the exception list, the report is emailed back, and files are deleted within 30 days.">
+<link rel="canonical" href="https://rpmlabs.in/how-it-works.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "WebPage",
+      "name": "How it works",
+      "url": "https://rpmlabs.in/how-it-works.html",
+      "inLanguage": "en-IN",
+      "publisher": { "@id": "https://rpmlabs.in/#organization" }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="how-it-works.html" aria-current="page">How it works</a>
+      <a href="sample-report.html">Sample report</a>
+      <a href="tool.html">Settlement Checker</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <h1>How it works</h1>
+    <p class="lead">You email the month's export files. We send back a list of the items that do not reconcile on their own, each tied to the rows it came from. Your team decides what to post and file.</p>
+
+    <h2>The process</h2>
+    <ol class="steps">
+      <li><strong>You email the exports to <a href="mailto:hello@rpmlabs.in?subject=Settlement%20exceptions">hello@rpmlabs.in</a>.</strong> Send only export files you are permitted to share, never passwords or logins. We do not need access to your seller account.</li>
+      <li><strong>Software prepares the exception list.</strong> The files are worked on with software tools, which can include an AI assistant service acting on our instructions. They run the checks listed below and draft a likely cause and a suggested next step for each item. Each item is checked back to its source rows before the report is sent.</li>
+      <li><strong>The report is emailed back.</strong> A short summary and the exception list as a spreadsheet file, in the format shown in the <a href="sample-report.html">sample report</a>.</li>
+      <li><strong>Your files are deleted.</strong> We aim to delete your files, including working copies, within 30 days of delivering the report, or sooner if you ask, and we will confirm when that is done. Copies kept by our email or tool providers follow their own retention periods, which we do not control. The <a href="privacy.html">privacy notice</a> has the details.</li>
+      <li><strong>Your team keeps the decisions.</strong> Posting, filing and any claim or case with a marketplace stay with you and your client. Suggested next steps are prompts for review, not accounting or tax advice.</li>
+    </ol>
+
+    <h2>What to send</h2>
+    <ul>
+      <li><strong>Amazon:</strong> the settlement flat file V2 for each settlement in the month (the tab-delimited .txt file). See the <a href="guides/amazon-settlement-reconciliation.html">Amazon settlement guide</a>.</li>
+      <li><strong>Shopify Payments:</strong> the payout transactions CSV export. See the <a href="guides/shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a>.</li>
+      <li><strong>Other settlement files</strong>, for example from an Indian payment gateway: tell us the gateway's name first and we will say whether we can work with that file.</li>
+      <li><strong>Optional, for wider checks:</strong> your order export for the month, and the bank statement lines that show the marketplace or gateway credits.</li>
+    </ul>
+
+    <h2>What the checks cover</h2>
+    <div class="grid">
+      <div class="tile">
+        <h3>Within each settlement file</h3>
+        <p>Reported total against the sum of lines; refunds with no sale in the file; fee rates out of line by product; fees with no sale price; reserves and holds; other adjustments; possible duplicates; payouts not yet made at month end.</p>
+      </div>
+      <div class="tile">
+        <h3>Against your order export</h3>
+        <p>Orders that are in your export but in no settlement checked, and settled orders that are missing from your export.</p>
+      </div>
+      <div class="tile">
+        <h3>Against your bank lines</h3>
+        <p>Payouts with no matching bank credit, payouts and credits that differ in amount, and marketplace credits that match no payout in the files.</p>
+      </div>
+    </div>
+    <p class="small">The checks only see the files you send. Some items will have ordinary explanations that only your records show; that is why each one comes with a suggested check rather than a conclusion.</p>
+
+    <h2>What we do not do</h2>
+    <ul>
+      <li>We do not ask for, or use, passwords or logins to your seller, gateway or bank accounts.</li>
+      <li>We do not post to your books, file returns or raise cases with marketplaces for you.</li>
+      <li>We do not give accounting or tax advice.</li>
+    </ul>
+
+    <div class="cta">
+      <p>RPM Labs is a new, early-stage service. To see a short example of the finished report, or to ask a question first:</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Example%20settlement%20report">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="how-it-works.html">How it works</a> &middot; <a href="sample-report.html">Sample report</a> &middot; <a href="guides/amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="guides/shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>
