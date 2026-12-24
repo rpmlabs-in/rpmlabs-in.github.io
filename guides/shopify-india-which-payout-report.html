@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Shopify store in India: which payout report should you reconcile? - RPM Labs</title>
+<meta name="description" content="Shopify Payments is not offered in every country. How to work out which report to reconcile for a Shopify store in India: the gateway settlement, Shopify's own payout export, or a courier remittance for cash on delivery.">
+<link rel="canonical" href="https://rpmlabs.in/guides/shopify-india-which-payout-report.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "Article",
+      "headline": "Shopify store in India: which payout report should you reconcile?",
+      "description": "Shopify Payments is not offered in every country. How to work out which report to reconcile for a Shopify store in India: the gateway settlement, Shopify's own payout export, or a courier remittance for cash on delivery.",
+      "inLanguage": "en-IN",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "mainEntityOfPage": "https://rpmlabs.in/guides/shopify-india-which-payout-report.html",
+      "author": {
+        "@id": "https://rpmlabs.in/#organization"
+      },
+      "publisher": {
+        "@id": "https://rpmlabs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../how-it-works.html">How it works</a>
+      <a href="../sample-report.html">Sample report</a>
+      <a href="../pricing.html">Pricing</a>
+      <a href="../tool.html">Settlement Checker</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p class="small">How-to &middot; Indian Shopify store owners and their accountants &middot; Updated 24 December 2026</p>
+    <h1>Shopify store in India: which payout report should you reconcile?</h1>
+    <p class="lead">The report you need depends on who actually takes the money at checkout. For a store in India that is usually not Shopify Payments, which changes what you download and what you match to your bank.</p>
+    <div class="notice small">
+      <strong>Scope.</strong> This page describes how payment-gateway and Shopify reports are generally laid out and a checking method. It is not accounting or tax advice. Column names differ between dashboards, downloads and APIs and they change; work from the headers in your own file.
+    </div>
+    <h2 id="which">1. Which one applies to you?</h2>
+    <p>Shopify Payments is only offered to businesses in the countries on Shopify's supported-countries list. When we checked that list on 18 December 2026, India was not on it, and Shopify says stores outside the list need a third-party payment provider. Check the list on Shopify's help centre yourself, as it can change. So the usual India setup is: customers pay through a gateway such as Razorpay, Cashfree or PayU, and the gateway settles to your bank account.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">How the customer paid</th><th scope="col">Who pays you</th><th scope="col">Report to reconcile</th></tr></thead>
+        <tbody>
+          <tr><td>Card, UPI or netbanking through a gateway</td><td>The gateway (settlement to your bank, with a UTR)</td><td>The gateway's settlement reconciliation report</td></tr>
+          <tr><td>Shopify Payments (where available to the business)</td><td>Shopify (payout, with a Bank Reference)</td><td>Shopify admin, Finance &gt; Payouts, with the transactions export</td></tr>
+          <tr><td>Cash on delivery</td><td>The courier or logistics partner</td><td>The courier's remittance report</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 id="reports">2. What each report contains</h2>
+    <ul>
+      <li><strong>Gateway reports.</strong> Razorpay describes a Settlement Recon report listing payments, refunds and adjustments against each settlement, with a settlement ID and a UTR. Cashfree describes a Settlement Recon report with a Summary (including UTR, settlement amount, adjustments and charges) and Reconciliation Details listing the events behind each settlement. PayU's dashboard lets you search a settlement by UTR and open its details.</li>
+      <li><strong>Shopify Payments.</strong> The payouts export has one row per payout, with Payout Date, Total and a Bank Reference; the transactions export has one row per transaction with Amount, Fee, Net and a Payout ID.</li>
+    </ul>
+    <h2 id="steps">3. A first check</h2>
+    <ol class="steps">
+      <li><strong>List how orders were paid</strong> for the month: gateway, Shopify Payments, cash on delivery.</li>
+      <li><strong>Download the matching report</strong> for each payer, for the same dates.</li>
+      <li><strong>Match every credit in the bank</strong> to one settlement or payout by its reference (UTR or Bank Reference) and amount.</li>
+      <li><strong>Match settled payments to store orders.</strong> Test one known order first to see which field carries the order number.</li>
+      <li><strong>List what is not matched</strong> and what is still pending at month end.</li>
+    </ol>
+    <p class="small">Related: <a href="razorpay-settlement-does-not-match-orders.html">Razorpay settlement does not match your orders</a> and the full <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a>.</p>
+    <h2 id="faster">4. Do it faster</h2>
+    <p>The browser <a href="../tool.html">Settlement Checker</a> reads Shopify Payments payout transaction files, not gateway files. For the monthly preparation service, email us with your payment provider's name first and we will tell you whether we can work with that file. See <a href="../how-it-works.html">how it works</a>.</p>
+    <p class="small">More guides: <a href="index.html">all how-to guides</a>.</p>
+    <div class="cta">
+      <p>Want to see what the finished monthly report looks like before sending anything? Email us and we will reply with a short example. See also <a href="../how-it-works.html">how it works</a>, the <a href="../sample-report.html">sample report with made-up data</a> and <a href="../pricing.html">pricing</a>.</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Shopify%20India%20payout%20report">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="../how-it-works.html">How it works</a> &middot; <a href="../sample-report.html">Sample report</a> &middot; <a href="index.html">All guides</a> &middot; <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="../privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Amazon settlement 'Current Reserve Amount' and 'Previous Reserve Amount Balance' explained - RPM Labs</title>
+<meta name="description" content="What the reserve lines in an Amazon settlement report mean, why they change your payout, and how to keep track of money Amazon is holding.">
+<link rel="canonical" href="https://rpmlabs.in/guides/amazon-reserve-current-previous-balance.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "Article",
+      "headline": "Amazon settlement reserve lines: Current Reserve Amount and Previous Reserve Amount Balance",
+      "description": "What the reserve lines in an Amazon settlement report mean, why they change your payout, and how to keep track of money Amazon is holding.",
+      "inLanguage": "en-IN",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "mainEntityOfPage": "https://rpmlabs.in/guides/amazon-reserve-current-previous-balance.html",
+      "author": {
+        "@id": "https://rpmlabs.in/#organization"
+      },
+      "publisher": {
+        "@id": "https://rpmlabs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../how-it-works.html">How it works</a>
+      <a href="../sample-report.html">Sample report</a>
+      <a href="../pricing.html">Pricing</a>
+      <a href="../tool.html">Settlement Checker</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p class="small">How-to &middot; Amazon.in sellers and their accountants &middot; Updated 24 December 2026</p>
+    <h1>Amazon settlement reserve lines: Current Reserve Amount and Previous Reserve Amount Balance</h1>
+    <p class="lead">Some Amazon settlement files contain lines labelled Current Reserve Amount and Previous Reserve Amount Balance. They change the payout, but they are not fees. This page explains what they usually mean and how to track them.</p>
+    <div class="notice small">
+      <strong>Scope.</strong> This page describes Amazon's settlement flat file V2 and a checking method. It is not accounting or tax advice. Column labels and the values in them can change; always work from the headers in your own download, and confirm tax treatment (GST TCS, income-tax TDS) with your chartered accountant.
+    </div>
+    <h2 id="meaning">1. What the two labels usually mean</h2>
+    <p>In public descriptions of the settlement flat file V2, <span class="ref">Current Reserve Amount</span> is money Amazon is holding back from this settlement, and <span class="ref">Previous Reserve Amount Balance</span> is money from an earlier hold being released. The net of the two changes the payout for that settlement. It is our reading, not Amazon's accounting advice, that the held amount is a balance still due from Amazon rather than a cost, so it is usually posted to a receivable and not to fees. Confirm how to book it with your chartered accountant.</p>
+    <p class="small">Labels in your own file may differ from the ones above; Amazon adds labels as it adds fees and programmes, and a label you do not recognise should be classified, not ignored.</p>
+    <h2 id="track">2. How to track a reserve</h2>
+    <ol class="steps">
+      <li><strong>Filter the lines.</strong> In each settlement, find the lines whose <span class="ref">amount-description</span> contains the reserve labels.</li>
+      <li><strong>Net them.</strong> Held amount less released amount gives the reserve movement for that settlement.</li>
+      <li><strong>Keep a running balance</strong> by settlement-id: what Amazon is holding now, in total.</li>
+      <li><strong>Confirm the release.</strong> A held amount should come back in a later settlement. Mark each hold as open until you see it released.</li>
+      <li><strong>Ask if it does not return.</strong> If a balance stays held for longer than you expect, ask Seller Support what is holding it and what is needed to release it.</li>
+    </ol>
+    <h2 id="effect">3. How a reserve can look like a problem</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">What you see</th><th scope="col">Usual reason</th><th scope="col">What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Payout much lower than sales</td><td>A reserve hold in that settlement</td><td>The reserve lines and their net</td></tr>
+          <tr><td>Negative or very small payout</td><td>A hold, a large refund or a periodic charge</td><td>Reserve lines and other adjustments in that settlement</td></tr>
+          <tr><td>Payout higher than expected</td><td>An earlier hold released</td><td>The Previous Reserve Amount Balance line</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Related: <a href="amazon-payout-does-not-match-bank.html">payout does not match the bank</a> and the full <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a>.</p>
+    <h2 id="faster">4. Do it faster</h2>
+    <p>The free <a href="../tool.html">Settlement Checker</a> runs a first set of these checks on one Amazon settlement flat file V2 or one Shopify Payments payout CSV, entirely in your browser; your file is not uploaded. For the full monthly check across several settlements, your order export and your bank lines, RPM Labs prepares an exception list, each item tied back to the settlement and order rows it came from. The work is prepared with AI tools; see <a href="../how-it-works.html">how it works</a>.</p>
+    <p class="small">More guides: <a href="index.html">all how-to guides</a>.</p>
+    <div class="cta">
+      <p>Want to see what the finished monthly report looks like before sending anything? Email us and we will reply with a short example. See also <a href="../how-it-works.html">how it works</a>, the <a href="../sample-report.html">sample report with made-up data</a> and <a href="../pricing.html">pricing</a>.</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Amazon%20reserve%20lines">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="../how-it-works.html">How it works</a> &middot; <a href="../sample-report.html">Sample report</a> &middot; <a href="index.html">All guides</a> &middot; <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="../privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

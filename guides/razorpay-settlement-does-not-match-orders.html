@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Razorpay settlement does not match your orders: how to reconcile it - RPM Labs</title>
+<meta name="description" content="Your Razorpay settlement amount is different from the orders you expected. How the settled amount is built from payments, refunds, adjustments, fees and tax, and a step-by-step check against your bank and Shopify orders.">
+<link rel="canonical" href="https://rpmlabs.in/guides/razorpay-settlement-does-not-match-orders.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "Article",
+      "headline": "Razorpay settlement does not match your orders: how to reconcile it",
+      "description": "Your Razorpay settlement amount is different from the orders you expected. How the settled amount is built from payments, refunds, adjustments, fees and tax, and a step-by-step check against your bank and Shopify orders.",
+      "inLanguage": "en-IN",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "mainEntityOfPage": "https://rpmlabs.in/guides/razorpay-settlement-does-not-match-orders.html",
+      "author": {
+        "@id": "https://rpmlabs.in/#organization"
+      },
+      "publisher": {
+        "@id": "https://rpmlabs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../how-it-works.html">How it works</a>
+      <a href="../sample-report.html">Sample report</a>
+      <a href="../pricing.html">Pricing</a>
+      <a href="../tool.html">Settlement Checker</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p class="small">How-to &middot; Indian online stores and their accountants &middot; Updated 24 December 2026</p>
+    <h1>Razorpay settlement does not match your orders: how to reconcile it</h1>
+    <p class="lead">A gateway settlement is a net figure: payments less refunds, fees, tax on the fees and adjustments. This page shows how the settled amount is built, and how to check it against your bank credit and your orders.</p>
+    <div class="notice small">
+      <strong>Scope.</strong> This page describes how payment-gateway and Shopify reports are generally laid out and a checking method. It is not accounting or tax advice. Column names differ between dashboards, downloads and APIs and they change; work from the headers in your own file.
+    </div>
+    <h2 id="formula">1. How the settled amount is built</h2>
+    <p>Razorpay's documentation describes a Settlement Recon report that lists all transactions (payments, refunds and adjustments) against each settlement, with the settlement ID. It gives the settled amount as payments, plus or minus adjustments, less refunds, fee, tax and transfers, where the fee excludes GST and the tax is the GST on the fee. Each settlement carries a UTR, which is the bank reference to look for on your statement. A settlement can cover payments from several days, and not every order you took in a month is in that month's settlements.</p>
+    <h2 id="steps">2. A step-by-step check</h2>
+    <ol class="steps">
+      <li><strong>Start from the bank.</strong> List the Razorpay credits in your bank statement with their UTR. Each should match one settlement in the report by UTR and amount.</li>
+      <li><strong>Rebuild each settlement.</strong> Add up its lines (payments, plus or minus adjustments, less refunds, fee and GST on the fee, less transfers) and compare with the settled amount.</li>
+      <li><strong>Tie payments to orders.</strong> Match each payment to a store order by the reference your integration passes across. Check one known order first to see which field carries the order number in your report.</li>
+      <li><strong>Check refunds.</strong> Refunds made in your store admin and refunds made in the gateway dashboard should each appear once.</li>
+      <li><strong>Separate fees and GST on fees</strong> in your working, so the tax can be checked against the gateway's invoices.</li>
+      <li><strong>Close the month.</strong> Payments captured but not yet settled at month end are still due from the gateway; confirm them in the next settlements.</li>
+    </ol>
+    <h2 id="causes">3. Common causes of a difference</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">What you see</th><th scope="col">Usual reason</th><th scope="col">What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Settled amount lower than the orders</td><td>Fees, GST on fees, refunds, adjustments</td><td>The lines of that settlement, not the order total</td></tr>
+          <tr><td>Orders with no payment in a settlement</td><td>Not yet settled, or cash on delivery</td><td>The next settlements; the courier's remittance report for cash on delivery</td></tr>
+          <tr><td>A credit with no settlement in the report</td><td>A different date range or UTR format</td><td>UTR on the bank narration against the report</td></tr>
+          <tr><td>Refund in one place only</td><td>Refund made in store admin or in the gateway, not both</td><td>Both records for the order</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Cash on delivery orders do not go through the payment gateway. They are paid out through your courier or logistics partner and need a separate check against their remittance reports.</p>
+    <p class="small">Related: <a href="shopify-india-which-payout-report.html">which payout report applies to a Shopify store in India</a> and the full <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a>.</p>
+    <h2 id="faster">4. Do it faster</h2>
+    <p>The browser <a href="../tool.html">Settlement Checker</a> does not read gateway files. For the monthly preparation service, email us with the gateway's name first and we will tell you whether we can work with that file. See <a href="../how-it-works.html">how it works</a>.</p>
+    <p class="small">More guides: <a href="index.html">all how-to guides</a>.</p>
+    <div class="cta">
+      <p>Want to see what the finished monthly report looks like before sending anything? Email us and we will reply with a short example. See also <a href="../how-it-works.html">how it works</a>, the <a href="../sample-report.html">sample report with made-up data</a> and <a href="../pricing.html">pricing</a>.</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Razorpay%20settlement%20report">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="../how-it-works.html">How it works</a> &middot; <a href="../sample-report.html">Sample report</a> &middot; <a href="index.html">All guides</a> &middot; <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="../privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

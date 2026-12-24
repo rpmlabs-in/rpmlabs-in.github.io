@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Amazon India payout does not match your bank credit: how to find the difference - RPM Labs</title>
+<meta name="description" content="Your Amazon.in settlement total and the bank credit differ, or a credit is missing. How to compare the settlement file with the bank, rebuild the total and find where the difference comes from.">
+<link rel="canonical" href="https://rpmlabs.in/guides/amazon-payout-does-not-match-bank.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "Article",
+      "headline": "Amazon payout does not match your bank credit: how to find the difference",
+      "description": "Your Amazon.in settlement total and the bank credit differ, or a credit is missing. How to compare the settlement file with the bank, rebuild the total and find where the difference comes from.",
+      "inLanguage": "en-IN",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "mainEntityOfPage": "https://rpmlabs.in/guides/amazon-payout-does-not-match-bank.html",
+      "author": {
+        "@id": "https://rpmlabs.in/#organization"
+      },
+      "publisher": {
+        "@id": "https://rpmlabs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../how-it-works.html">How it works</a>
+      <a href="../sample-report.html">Sample report</a>
+      <a href="../pricing.html">Pricing</a>
+      <a href="../tool.html">Settlement Checker</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p class="small">How-to &middot; Amazon.in sellers and their accountants &middot; Updated 24 December 2026</p>
+    <h1>Amazon payout does not match your bank credit: how to find the difference</h1>
+    <p class="lead">The settlement report gives a total for each settlement. If the credit in your bank account is different, or missing, the cause is usually in the settlement lines, in timing, or in which settlement you are comparing. Work through the checks below in order.</p>
+    <div class="notice small">
+      <strong>Scope.</strong> This page describes Amazon's settlement flat file V2 and a checking method. It is not accounting or tax advice. Column labels and the values in them can change; always work from the headers in your own download, and confirm tax treatment (GST TCS, income-tax TDS) with your chartered accountant.
+    </div>
+    <h2 id="compare">1. Compare the right two numbers</h2>
+    <p>Amazon's settlement report (Flat File V2) has one <span class="ref">total-amount</span> per settlement, a <span class="ref">settlement-id</span>, and a <span class="ref">deposit-date</span>. Compare <span class="ref">total-amount</span> for one settlement with the bank credit on or after its <span class="ref">deposit-date</span>. Do not compare a calendar month of sales with a calendar month of credits: settlement periods do not follow calendar months, and the deposit date is a clue to when the money arrived, not proof of it.</p>
+    <h2 id="rebuild">2. Rebuild the total from the lines</h2>
+    <p>Import the file as tab-delimited text, keep order and settlement IDs as text, and add up the <span class="ref">amount</span> column for every line of that settlement. Compare it with <span class="ref">total-amount</span>. If they differ, do not plug the difference: re-download the file and look for lines posted after the file was generated. Amazon notes that amounts follow the local number format of the marketplace, so check the decimal separator before you add anything up.</p>
+    <h2 id="causes">3. Common causes</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">What you see</th><th scope="col">Usual reason</th><th scope="col">What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Sum of lines differs from total-amount</td><td>A line missing from the download, or posted after it was generated</td><td>Re-download the file; compare with the bank credit; raise it with Seller Support if it persists</td></tr>
+          <tr><td>Bank credit differs from total-amount</td><td>Different settlement compared, credit combined or delayed, or a bank-side charge</td><td>settlement-id and deposit-date; the bank narration; the next day's credits</td></tr>
+          <tr><td>No credit at all</td><td>Deposit not yet made, or a negative or very small settlement</td><td>Reserve lines and other adjustments in that settlement</td></tr>
+          <tr><td>Payout lower than sales for the month</td><td>Fees, refunds, reserves, tax amounts and adjustments, and periods that cross month end</td><td>A pivot of amount by transaction-type, amount-type and amount-description</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2 id="steps">4. A step-by-step check</h2>
+    <ol class="steps">
+      <li><strong>Pick one settlement</strong> by its settlement-id and note its total-amount and deposit-date.</li>
+      <li><strong>Rebuild the total</strong> from the amount column, as above.</li>
+      <li><strong>Find the bank credit</strong> on or after the deposit date. If the amount differs, look for a credit a day or two later and for several settlements combined.</li>
+      <li><strong>Split the lines</strong> into sales, fees, refunds, reserves, tax amounts and other adjustments. Anything left over needs a decision.</li>
+      <li><strong>Write down what is still open</strong> against the settlement-id, so it can be closed when it clears in a later settlement.</li>
+    </ol>
+    <p class="small">Related: <a href="amazon-refund-with-no-order-in-settlement.html">a refund with no sale in the file</a>, <a href="amazon-reserve-current-previous-balance.html">reserve lines</a>, and the full <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a>.</p>
+    <h2 id="faster">5. Do it faster</h2>
+    <p>The free <a href="../tool.html">Settlement Checker</a> runs a first set of these checks on one Amazon settlement flat file V2 or one Shopify Payments payout CSV, entirely in your browser; your file is not uploaded. For the full monthly check across several settlements, your order export and your bank lines, RPM Labs prepares an exception list, each item tied back to the settlement and order rows it came from. The work is prepared with AI tools; see <a href="../how-it-works.html">how it works</a>.</p>
+    <p class="small">More guides: <a href="index.html">all how-to guides</a>.</p>
+    <div class="cta">
+      <p>Want to see what the finished monthly report looks like before sending anything? Email us and we will reply with a short example. See also <a href="../how-it-works.html">how it works</a>, the <a href="../sample-report.html">sample report with made-up data</a> and <a href="../pricing.html">pricing</a>.</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Amazon%20payout%20vs%20bank">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="../how-it-works.html">How it works</a> &middot; <a href="../sample-report.html">Sample report</a> &middot; <a href="index.html">All guides</a> &middot; <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="../privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>

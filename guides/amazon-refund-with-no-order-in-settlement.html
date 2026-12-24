@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Amazon refund with no matching sale in the settlement file: where to look - RPM Labs</title>
+<meta name="description" content="A refund line in your Amazon.in settlement report has no matching sale. Why that happens, and how to find the original sale in an earlier settlement.">
+<link rel="canonical" href="https://rpmlabs.in/guides/amazon-refund-with-no-order-in-settlement.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://rpmlabs.in/#organization",
+      "name": "RPM Labs",
+      "url": "https://rpmlabs.in/",
+      "email": "hello@rpmlabs.in"
+    },
+    {
+      "@type": "Article",
+      "headline": "A refund with no matching sale in your Amazon settlement file: where to look",
+      "description": "A refund line in your Amazon.in settlement report has no matching sale. Why that happens, and how to find the original sale in an earlier settlement.",
+      "inLanguage": "en-IN",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "mainEntityOfPage": "https://rpmlabs.in/guides/amazon-refund-with-no-order-in-settlement.html",
+      "author": {
+        "@id": "https://rpmlabs.in/#organization"
+      },
+      "publisher": {
+        "@id": "https://rpmlabs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html">RPM Labs</a>
+    <nav class="main" aria-label="Main">
+      <a href="../index.html">Home</a>
+      <a href="../how-it-works.html">How it works</a>
+      <a href="../sample-report.html">Sample report</a>
+      <a href="../pricing.html">Pricing</a>
+      <a href="../tool.html">Settlement Checker</a>
+      <a href="../privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap">
+    <p class="small">How-to &middot; Amazon.in sellers and their accountants &middot; Updated 24 December 2026</p>
+    <h1>A refund with no matching sale in your Amazon settlement file: where to look</h1>
+    <p class="lead">A refund line in a settlement file does not always have its sale in the same file. The sale is often in an earlier settlement. Here is how to find it and when a refund is worth a closer look.</p>
+    <div class="notice small">
+      <strong>Scope.</strong> This page describes Amazon's settlement flat file V2 and a checking method. It is not accounting or tax advice. Column labels and the values in them can change; always work from the headers in your own download, and confirm tax treatment (GST TCS, income-tax TDS) with your chartered accountant.
+    </div>
+    <h2 id="why">1. Why the sale is not in the same file</h2>
+    <p>A refund reverses the sale price and part of the commission, and may add a refund commission (public descriptions of the V2 file show a fee label <span class="ref">ItemFees / RefundCommission</span>). The original sale may have been settled in an earlier settlement, because settlement periods do not follow calendar months and orders, refunds and fees can post in a later settlement than you expect.</p>
+    <h2 id="find">2. Find the original sale</h2>
+    <ol class="steps">
+      <li><strong>Take the order-id</strong> from the refund line (the <span class="ref">order-id</span> and <span class="ref">merchant-order-id</span> columns).</li>
+      <li><strong>Search earlier settlements</strong> for the same order-id, looking for an <span class="ref">ItemPrice / Principal</span> line. Keep order IDs as text when you search, so they are not shortened or reformatted.</li>
+      <li><strong>Search your order export</strong> or order system for the order, and check the date it shipped.</li>
+      <li><strong>Check the amounts.</strong> The refund should not be more than was charged, and the commission reversed should be in line with the commission charged.</li>
+      <li><strong>If the sale is nowhere</strong>, record the refund as an open item against its settlement-id and ask Seller Support, quoting the order-id and settlement-id.</li>
+    </ol>
+    <h2 id="look">3. When a refund deserves a closer look</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">What you see</th><th scope="col">Usual reason</th><th scope="col">What to check</th></tr></thead>
+        <tbody>
+          <tr><td>Refund with no sale in the file</td><td>The sale was settled in an earlier settlement</td><td>Earlier settlements for the same order-id</td></tr>
+          <tr><td>Refund larger than the sale</td><td>Shipping or other amounts refunded as well, or a posting error</td><td>All lines for the order, by amount-type and amount-description</td></tr>
+          <tr><td>Refund and no matching order in your own records</td><td>An order missing from your export, or a different order reference</td><td>Your order export for that date range, by merchant-order-id</td></tr>
+          <tr><td>Same refund twice</td><td>A line posted twice</td><td>The order in Seller Central; ask Seller Support if it was charged twice</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Related: <a href="amazon-payout-does-not-match-bank.html">payout does not match the bank</a> and the full <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a>.</p>
+    <h2 id="faster">4. Do it faster</h2>
+    <p>The free <a href="../tool.html">Settlement Checker</a> runs a first set of these checks on one Amazon settlement flat file V2 or one Shopify Payments payout CSV, entirely in your browser; your file is not uploaded. For the full monthly check across several settlements, your order export and your bank lines, RPM Labs prepares an exception list, each item tied back to the settlement and order rows it came from. The work is prepared with AI tools; see <a href="../how-it-works.html">how it works</a>.</p>
+    <p class="small">More guides: <a href="index.html">all how-to guides</a>.</p>
+    <div class="cta">
+      <p>Want to see what the finished monthly report looks like before sending anything? Email us and we will reply with a short example. See also <a href="../how-it-works.html">how it works</a>, the <a href="../sample-report.html">sample report with made-up data</a> and <a href="../pricing.html">pricing</a>.</p>
+      <a class="button" href="mailto:hello@rpmlabs.in?subject=Amazon%20refund%20with%20no%20sale">Email hello@rpmlabs.in</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    RPM Labs &middot; <a href="mailto:hello@rpmlabs.in">hello@rpmlabs.in</a> &middot; <a href="../how-it-works.html">How it works</a> &middot; <a href="../sample-report.html">Sample report</a> &middot; <a href="index.html">All guides</a> &middot; <a href="amazon-settlement-reconciliation.html">Amazon settlement guide</a> &middot; <a href="shopify-payouts-reconciliation.html">Shopify and gateway payouts guide</a> &middot; <a href="../privacy.html">Privacy</a>
+  </div>
+</footer>
+</body>
+</html>
